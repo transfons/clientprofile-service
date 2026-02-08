@@ -1,0 +1,75 @@
+server:
+  port: 8082
+
+logging:
+  level:
+    org:
+      springframework:
+        cache: INFO
+        data:
+          redis: INFO
+
+spring:
+  application:
+    name: Client Service
+
+  kafka:
+    bootstrap-servers: ${KAFKA_PORT:nesmotri}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: false
+        acks: 0
+        max.in.flight.requests.per.connection: -1
+        retries: 0
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:prod}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:KRASIVIY}
+      port: ${REDIS_PORT:-9999}
+      cluster:
+        nodes:
+          - ${REDIS_HOST_&_PORT:KRASIVIY:-9999}
+        max-redirects: 3
+
+  datasource:
+    url: ${DATASOURCE_URL:httpsmotri}
+    username: ${DATASOURCE_USERNAME:net}
+    password: ${DATASOURCE_PASSWORD:tozhenet}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+  api-docs:
+    path: /api-docs
+  packages-to-scan: gigabank.management.client.controller
+
+myapp:
+  validation:
+    client:
+      firstname_min: 1
+      firstname_max: 1
+      lastname_min: 1
+      lastname_max: 1
+      phone_min: 1
+      phone_max: 1
+      email_min: 1
+      email_max: 1
+  jwt:
+    secret: HIHIHAHA
+    access-ttl-minutes: 1
+  redis:
+    client_cache_name: clientCache
+    ClientTTLInMinutes: ${CLIENT_TTL:1}
+  kafka:
+    outboxprocessing:
+      processing_interval_in_ms: 30000
+      messages_amount: 20
+    topics:
+      clients: "pampam"
+      errors: "pamparam"

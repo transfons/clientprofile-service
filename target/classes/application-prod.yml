@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: Client Service
+
+  kafka:
+    bootstrap-servers: ${KAFKA_PORT:kafka:29092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        acks: all
+        max.in.flight.requests.per.connection: 5
+        retries: 2147483647
+
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      cluster:
+        nodes:
+          - ${REDIS_HOST_&_PORT:redis:6379}
+        max-redirects: 3
+
+  sql:
+    init:
+      mode: always
+
+  datasource:
+    url: ${DATASOURCE_URL:jdbc:postgresql://db:5432/clientprofileDB}
+    username: ${DATASOURCE_USERNAME:postgres}
+    password: ${DATASOURCE_PASSWORD:postgres}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+  api-docs:
+    path: /api-docs
+  packages-to-scan: gigabank.management.client.controller
+
+myapp:
+  validation:
+    client:
+      firstname-min: 2
+      firstname-max: 50
+      lastname-min: 2
+      lastname-max: 50
+      phone-min: 6
+      phone-max: 30
+      email-min: 10
+      email-max: 80
+  jwt:
+    secret: BG7398WYRB98752Y4BN94087TYNB947859785432
+    access-ttl-minutes: 15
+  redis:
+    client_cache_name: "clientCache"
+    ClientTTLInMinutes: ${CLIENT_TTL:1440}
+  kafka:
+    topics:
+      processing_interval_in_ms: 30000
+      clients: "clients"
+      errors: "errors"
+      outbox-limit: 20

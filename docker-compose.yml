@@ -1,0 +1,80 @@
+services:
+  clientprofile-service:
+    image: clientprofile-service:1.0.0
+    build: .
+    container_name: ClientProfile
+    ports:
+      - "8082:8082"
+    depends_on:
+      - db
+      - redis
+      - kafka
+    environment:
+      - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_CONTEXT=DEBUG
+      - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_BEANS=DEBUG
+      - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_BOOT=DEBUG
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/clientprofileDB
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+    networks:
+      - clientBridge
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - clientBridge
+
+
+  db:
+    image: postgres:17.0-alpine
+    container_name: ClientDB
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_DB=clientprofileDB
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    networks:
+      - clientBridge
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - clientBridge
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    networks:
+      - clientBridge
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_INTERNAL://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
+
+
+networks:
+  clientBridge:
+    driver: bridge
